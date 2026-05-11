@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Moodboards — Imagine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFFFFF; --bg-soft: #FAFAFA;
+    --border: #EAEAEA; --border-strong: #D4D4D4;
+    --text: #0A0A0A; --text-2: #525252; --text-3: #8B8B8B; --text-4: #B8B8B8;
+    --hover: #F5F5F5; --active: #EFEFEF;
+    --conf-empty: #D4D4D4; --conf-weak: #F59E0B; --conf-strong: #10B981;
+    --radius-sm: 6px; --radius: 10px; --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--text); background: var(--bg);
+    font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  input, textarea, select { font-family: inherit; color: inherit; }
+  textarea { resize: vertical; }
+
+  .app { display: flex; flex-direction: column; height: 100vh; }
+
+  /* TOP BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px; border-bottom: 1px solid var(--border);
+    flex-shrink: 0; height: 56px; background: var(--bg);
+  }
+  .topbar-left, .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .icon-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: none;
+    border-radius: var(--radius-sm); color: var(--text-2);
+  }
+  .icon-btn:hover { background: var(--hover); color: var(--text); }
+  .breadcrumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-3);
+  }
+  .breadcrumb .sep { color: var(--text-4); }
+  .breadcrumb .current { color: var(--text); font-weight: 500; }
+  .breadcrumb input.mb-name {
+    background: none; border: none; outline: none;
+    font: inherit; color: var(--text);
+    font-weight: 500;
+    border-bottom: 2px solid var(--text);
+    padding: 0 0 2px;
+    min-width: 40px;
+    max-width: 320px;
+  }
+  .save-status {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-3); font-size: 12px;
+  }
+  .save-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--conf-strong);
+  }
+  .save-dot.saving { background: var(--conf-weak); animation: pulse 1.5s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .cta {
+    background: var(--text); color: white;
+    padding: 8px 16px; border: none;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .cta:hover { background: #1F1F1F; }
+  .cta:disabled { background: var(--border); color: var(--text-4); cursor: not-allowed; }
+  .cta-ghost {
+    background: var(--bg); color: var(--text);
+    padding: 7px 14px; border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+  }
+  .cta-ghost:hover { background: var(--hover); }
+
+  .main { display: flex; flex: 1; overflow: hidden; flex-direction: column; }
+  .content { flex: 1; overflow-y: auto; padding: 48px 64px 80px; }
+  .content-inner { max-width: 880px; margin: 0 auto; }
+  .content-inner.narrow { max-width: 720px; }
+
+  .view { display: none; }
+  .view.active { display: block; animation: fade 0.25s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* PANEL HEADER */
+  .panel-header { margin-bottom: 32px; }
+  .panel-title {
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -0.02em; margin-bottom: 8px;
+  }
+  .panel-desc { color: var(--text-3); font-size: 14px; max-width: 600px; }
+
+  /* ===== DASHBOARD ===== */
+
+  /* Empty state */
+  .empty-hero {
+    max-width: 520px; margin: 5vh auto 0;
+    text-align: center;
+  }
+  .empty-tiles {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin-bottom: 32px;
+    animation: floatTiles 8s ease-in-out infinite;
+  }
+  @keyframes floatTiles {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+  .empty-tiles .tile {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background-size: cover; background-position: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+  }
+  .empty-tiles .tile:nth-child(1) { animation: tilt 6s ease-in-out infinite; }
+  .empty-tiles .tile:nth-child(2) { animation: tilt 7s ease-in-out infinite -1.5s; }
+  .empty-tiles .tile:nth-child(3) { animation: tilt 6.5s ease-in-out infinite -3s; }
+  .empty-tiles .tile:nth-child(4) { animation: tilt 7.5s ease-in-out infinite -2s; }
+  @keyframes tilt {
+    0%, 100% { transform: rotate(-2deg); }
+    50% { transform: rotate(2deg); }
+  }
+  .empty-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px; font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .empty-hero p {
+    color: var(--text-3); font-size: 14px;
+    margin-bottom: 24px;
+    max-width: 400px;
+    margin-left: auto; margin-right: auto;
+  }
+
+  /* Samples row */
+  .samples-section {
+    margin-top: 64px;
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .samples-divider {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 24px;
+    color: var(--text-3); font-size: 12px;
+    text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600;
+  }
+  .samples-divider .line {
+    flex: 1; height: 1px; background: var(--border);
+  }
+  .samples-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .sample-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .sample-card:hover {
+    border-color: var(--text);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+  }
+  .sample-preview {
+    display: grid; grid-template-columns: 1fr 1fr;
+    aspect-ratio: 16/10;
+  }
+  .sample-preview .cell {
+    background-size: cover; background-position: center;
+  }
+  .sample-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .sample-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 4px;
+  }
+  .sample-meta {
+    font-size: 12px; color: var(--text-3);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sample-pal {
+    display: flex; gap: 3px;
+  }
+  .sample-pal-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0,0,0,0.06);
+  }
+
+  /* Dashboard grid */
+  .mb-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  .mb-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    position: relative;
+  }
+  .mb-card:hover {
+    border-color: var(--text-3);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+  }
+  .mb-card-preview {
+    display: grid; grid-template-columns: 1fr 1fr;
+    aspect-ratio: 16/10;
+    background: var(--bg-soft);
+  }
+  .mb-card-preview .cell {
+    background-size: cover; background-position: center;
+    background-color: var(--bg-soft);
+  }
+  .mb-card-preview .cell.empty {
+    border: 1px dashed var(--border);
+    background-color: var(--bg-soft);
+  }
+  .mb-card-body {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .mb-card-name-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+  }
+  .mb-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    flex: 1;
+  }
+  .mb-card-meta {
+    margin-top: 4px;
+    font-size: 12px; color: var(--text-3);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mb-card-menu-btn {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-3);
+    opacity: 0; transition: opacity 0.15s, background 0.15s;
+  }
+  .mb-card:hover .mb-card-menu-btn { opacity: 1; }
+  .mb-card-menu-btn:hover { background: var(--hover); color: var(--text); }
+  .mb-card-menu {
+    position: absolute;
+    top: calc(100% - 6px); right: 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    min-width: 140px;
+    padding: 4px;
+    z-index: 5;
+    display: none;
+  }
+  .mb-card-menu.open { display: block; }
+  .mb-card-menu button {
+    width: 100%;
+    padding: 7px 10px;
+    border: none; background: none;
+    text-align: left;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-2);
+  }
+  .mb-card-menu button:hover { background: var(--hover); color: var(--text); }
+  .mb-card-menu button.danger { color: #DC2626; }
+  .mb-card-menu button.danger:hover { background: rgba(239,68,68,0.08); }
+
+  /* New-moodboard tile (in populated grid) */
+  .mb-create-tile {
+    border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    cursor: pointer;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    color: var(--text-3);
+    transition: all 0.15s;
+    min-height: 220px;
+  }
+  .mb-create-tile:hover {
+    border-color: var(--text);
+    color: var(--text);
+    background: var(--bg);
+  }
+  .mb-create-tile svg { width: 24px; height: 24px; }
+  .mb-create-tile-label {
+    font-size: 13px; font-weight: 500;
+  }
+
+  /* ===== CREATOR — STEP 1 ===== */
+
+  /* Three route segmented row */
+  .routes-row {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin-bottom: 32px;
+  }
+  .route-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative;
+    min-height: 124px;
+  }
+  .route-card:hover { border-color: var(--text-3); }
+  .route-card.busy { pointer-events: none; opacity: 0.7; }
+  .route-icon {
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-2);
+  }
+  .route-title { font-size: 14px; font-weight: 600; }
+  .route-desc { font-size: 12px; color: var(--text-3); line-height: 1.45; }
+
+  .route-url-input-row {
+    display: flex; gap: 6px; align-items: center;
+    margin-top: auto;
+  }
+  .route-url-input-row input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .route-url-input-row input:focus { border-color: var(--text); }
+  .route-url-submit {
+    width: 28px; height: 28px;
+    border: none; background: var(--text); color: white;
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .route-url-submit:hover { background: #1F1F1F; }
+  .route-url-submit:disabled { background: var(--border); color: var(--text-4); cursor: not-allowed; }
+
+  /* Image grid */
+  .moodboard {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .mood-tile {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    background: var(--bg-soft);
+    border: 1px dashed var(--border-strong);
+    background-size: cover; background-position: center;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s;
+  }
+  .mood-tile.has-image {
+    border: 1px solid var(--border);
+    animation: tileIn 0.3s ease;
+  }
+  @keyframes tileIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .mood-tile .remove {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.7);
+    color: white;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+    border: none;
+  }
+  .mood-tile.has-image:hover .remove { opacity: 1; }
+  .mood-tile .remove:hover { background: rgba(0,0,0,0.85); }
+
+  .mood-tile.shimmer {
+    background: linear-gradient(90deg, var(--bg-soft) 0%, #F0F0F0 50%, var(--bg-soft) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-style: solid;
+    border-color: var(--border);
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .mood-add {
+    aspect-ratio: 1;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-strong);
+    background: var(--bg-soft);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text-3); gap: 6px;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .mood-add:hover { border-color: var(--text); color: var(--text); }
+  .mood-add-label { font-size: 11px; font-weight: 500; }
+
+  /* Popover for "+ Add" */
+  .add-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    min-width: 200px;
+    padding: 4px;
+    z-index: 10;
+    display: none;
+    text-align: left;
+  }
+  .add-popover.open { display: block; }
+  .add-popover button {
+    width: 100%;
+    padding: 9px 12px;
+    border: none; background: none;
+    text-align: left;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-2);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .add-popover button:hover { background: var(--hover); color: var(--text); }
+
+  /* Count line */
+  .count-line {
+    margin-top: 18px;
+    font-size: 13px; color: var(--text-3);
+  }
+  .count-line.ready { color: var(--conf-strong); }
+  .count-line strong { color: var(--text); }
+  .count-line.ready strong { color: var(--conf-strong); }
+
+  /* Sticky footer for creator */
+  .creator-footer {
+    border-top: 1px solid var(--border);
+    background: var(--bg);
+    padding: 12px 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+    height: 64px;
+  }
+  .footer-back {
+    color: var(--text-3); font-size: 13px;
+    background: none; border: none;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .footer-back:hover { color: var(--text); }
+
+  /* ===== CREATOR — STEP 2 ===== */
+
+  .source-strip {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 32px;
+  }
+  .source-strip-label {
+    font-size: 11px; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600;
+  }
+  .source-strip-tiles {
+    display: flex; gap: 6px; overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .source-strip-tile {
+    width: 48px; height: 48px;
+    border-radius: var(--radius-sm);
+    background-size: cover; background-position: center;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+  }
+
+  /* Style profile card — the new brief */
+  .style-profile {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 28px;
+    overflow: hidden;
+    transition: opacity 0.3s ease;
+  }
+  .style-profile-head {
+    padding: 22px 32px 0;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .style-profile-head-label {
+    font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-3); font-weight: 600;
+    flex: 1;
+  }
+  .style-profile-sparkle {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #FF5A1F, #FFB67A);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    flex-shrink: 0;
+  }
+
+  .style-profile-body {
+    padding: 12px 32px 28px;
+  }
+
+  /* Title (Playfair, editable) */
+  .style-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 8px 0;
+    margin: 0 0 4px;
+    resize: none;
+    overflow: hidden;
+    transition: background 0.15s;
+    border-radius: var(--radius-sm);
+  }
+  .style-title:hover { background: var(--bg-soft); }
+  .style-title:focus { background: var(--bg-soft); box-shadow: inset 0 0 0 1px var(--border-strong); }
+
+  /* Palette row */
+  .palette-row {
+    display: flex; align-items: center; gap: 14px;
+    margin-top: 8px; margin-bottom: 24px;
+  }
+  .palette-label {
+    font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-3); font-weight: 600;
+    min-width: 64px;
+  }
+  .palette-swatches {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .palette-swatch {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--border);
+    transition: transform 0.15s;
+    cursor: default;
+  }
+  .palette-swatch:hover { transform: scale(1.1); }
+  .palette-hex {
+    font-size: 11px;
+    font-family: 'SF Mono', Monaco, monospace;
+    color: var(--text-3);
+    text-transform: uppercase;
+    margin-left: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .palette-row:hover .palette-hex { opacity: 1; }
+
+  /* Description block */
+  .style-description {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--text);
+    background: transparent;
+    border: none;
+    outline: none;
+    width: 100%;
+    padding: 10px 12px;
+    margin: 0 -12px 24px;
+    min-height: 80px;
+    resize: vertical;
+    font-style: italic;
+    transition: background 0.15s;
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+  }
+  .style-description:hover { background: var(--bg-soft); }
+  .style-description:focus { background: var(--bg-soft); box-shadow: inset 0 0 0 1px var(--border-strong); font-style: normal; }
+
+  .style-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 0 20px;
+  }
+
+  /* Attribute rows */
+  .attr-grid {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 12px 20px;
+    align-items: start;
+  }
+  .attr-label {
+    font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.8px;
+    color: var(--text-3); font-weight: 600;
+    padding-top: 7px;
+  }
+  .attr-values {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    align-items: center;
+  }
+  .attr-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 10px;
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text);
+    transition: all 0.15s;
+    position: relative;
+  }
+  .attr-tag.avoid {
+    background: rgba(239,68,68,0.04);
+    border-color: rgba(239,68,68,0.18);
+    color: #B91C1C;
+    text-decoration: line-through;
+    text-decoration-color: rgba(185,28,28,0.4);
+  }
+  .attr-tag .tag-x {
+    margin-left: 2px; margin-right: -4px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--text-4);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s, background 0.15s, color 0.15s;
+  }
+  .attr-tag:hover .tag-x { opacity: 1; }
+  .attr-tag .tag-x:hover { background: var(--text); color: white; }
+  .attr-tag.avoid .tag-x:hover { background: #DC2626; }
+  .attr-add {
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    color: var(--text-3);
+    outline: none;
+    transition: all 0.15s;
+    width: 100px;
+  }
+  .attr-add:hover { border-color: var(--text-3); color: var(--text); }
+  .attr-add:focus { border-color: var(--text); border-style: solid; color: var(--text); width: 140px; }
+
+  /* Profile footer (regen + meta) */
+  .style-profile-foot {
+    padding: 16px 32px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .style-profile-foot-meta {
+    font-size: 12px; color: var(--text-3);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .meta-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--text-4);
+  }
+  .brief-regen {
+    background: none; border: none;
+    color: var(--text-2); font-size: 12px;
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: var(--radius-sm);
+    padding: 5px 10px;
+    transition: all 0.15s;
+  }
+  .brief-regen:hover { background: var(--bg); color: var(--text); }
+
+  /* "How this works" preview hint */
+  .style-hint {
+    padding: 14px 18px;
+    background: var(--bg-soft);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text-3);
+    line-height: 1.5;
+    text-align: center;
+  }
+  .style-hint strong { color: var(--text-2); font-weight: 500; }
+
+  /* Brief loading state */
+  .brief-loading {
+    max-width: 520px; margin: 0 auto;
+    padding-top: 24px;
+    text-align: center;
+  }
+  .brief-loading-caption {
+    font-size: 13px; color: var(--text-3);
+    margin: 20px 0 16px;
+    min-height: 18px;
+    transition: opacity 0.3s;
+  }
+  .brief-loading-skeleton {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    text-align: left;
+  }
+  .skel-line {
+    height: 14px;
+    background: linear-gradient(90deg, var(--bg-soft) 0%, #F0F0F0 50%, var(--bg-soft) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .skel-line:last-child { margin-bottom: 0; }
+  .skel-line.w-90 { width: 90%; }
+  .skel-line.w-95 { width: 95%; }
+  .skel-line.w-75 { width: 75%; }
+  .skel-line.w-60 { width: 60%; }
+
+  /* ===== LIBRARY MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,10,10,0.4);
+    display: none;
+    align-items: center; justify-content: center;
+    z-index: 100;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; animation: fade 0.2s ease; }
+  .modal {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    width: 720px; max-width: 90vw;
+    max-height: 80vh;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.15);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-head h2 { font-size: 16px; font-weight: 600; }
+  .modal-head p { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .modal-body {
+    flex: 1; overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .modal-foot {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-soft);
+  }
+  .modal-foot-info { font-size: 13px; color: var(--text-3); }
+  .modal-foot-actions { display: flex; gap: 10px; }
+
+  .lib-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
+  .lib-thumb {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    background-size: cover; background-position: center;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.15s;
+  }
+  .lib-thumb:hover { transform: scale(1.02); }
+  .lib-thumb .lib-check {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid white;
+    box-shadow: 0 0 0 1px var(--border-strong);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    transition: all 0.15s;
+  }
+  .lib-thumb.selected .lib-check {
+    background: var(--text);
+    box-shadow: 0 0 0 2px var(--text);
+  }
+  .lib-thumb .lib-check svg { opacity: 0; transition: opacity 0.15s; }
+  .lib-thumb.selected .lib-check svg { opacity: 1; }
+  .lib-thumb.selected { box-shadow: 0 0 0 2px var(--text); border-color: var(--text); }
+
+  /* ===== CONFIRM DIALOG ===== */
+  .confirm {
+    background: var(--bg);
+    border-radius: var(--radius-lg);
+    width: 380px;
+    padding: 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+  }
+  .confirm h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .confirm p { font-size: 13px; color: var(--text-3); margin-bottom: 20px; line-height: 1.5; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  .cta-danger {
+    background: #DC2626; color: white;
+    padding: 8px 16px; border: none;
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+  }
+  .cta-danger:hover { background: #B91C1C; }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: #E0E0E0; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: #C0C0C0; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="icon-btn" id="back-btn" title="Back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <div class="breadcrumb" id="breadcrumb">
+        <span>Imagine</span>
+        <span class="sep">/</span>
+        <span class="current">Moodboards</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="save-status" id="save-status" style="display: none;">
+        <span class="save-dot" id="save-dot"></span>
+        <span id="save-text">Saved</span>
+      </div>
+      <button class="cta" id="topbar-cta">+ Create new moodboard</button>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- ===== VIEW: DASHBOARD ===== -->
+    <main class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <div class="view active" data-view="home">
+        <div class="content-inner">
+
+          <!-- Empty state -->
+          <div id="empty-state">
+            <div class="empty-hero">
+              <div class="empty-tiles" id="empty-tiles">
+                <!-- gradient tiles injected by JS -->
+              </div>
+              <h1>Start a moodboard</h1>
+              <p>Collect images that capture a style. We turn them into a brief your prompts can use.</p>
+              <button class="cta" id="empty-cta">+ Create new moodboard</button>
+            </div>
+
+            <div class="samples-section">
+              <div class="samples-divider">
+                <span class="line"></span>
+                <span>or start with a sample</span>
+                <span class="line"></span>
+              </div>
+              <div class="samples-grid" id="samples-grid"><!-- injected --></div>
+            </div>
+          </div>
+
+          <!-- Populated state -->
+          <div id="populated-state" style="display: none;">
+            <div class="panel-header">
+              <h1 class="panel-title">Moodboards</h1>
+              <p class="panel-desc">Visual style references your AI will use to match the look and feel of your prompts.</p>
+            </div>
+            <div class="mb-grid" id="mb-grid">
+              <!-- create tile injected here -->
+              <!-- cards injected here -->
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== VIEW: CREATOR STEP 1 (IMAGES) ===== -->
+      <div class="view" data-view="images">
+        <div class="content-inner">
+          <div class="panel-header">
+            <h1 class="panel-title">Images</h1>
+            <p class="panel-desc">Add 4 or more images. We'll turn them into a style brief.</p>
+          </div>
+
+          <!-- Three routes -->
+          <div class="routes-row">
+            <div class="route-card" id="route-upload">
+              <div class="route-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="route-title">Upload</div>
+              <div class="route-desc">Drop files or click to upload from your device.</div>
+              <input type="file" id="file-input" accept="image/*" multiple style="display: none;" />
+            </div>
+
+            <div class="route-card" id="route-library">
+              <div class="route-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <div class="route-title">From your library</div>
+              <div class="route-desc">Pick from creations already on the platform.</div>
+            </div>
+
+            <div class="route-card" id="route-url">
+              <div class="route-icon">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </div>
+              <div class="route-title">From URL</div>
+              <div class="route-desc">Paste a link — we'll pull the images.</div>
+              <div class="route-url-input-row">
+                <input type="text" id="url-input" placeholder="https://..." />
+                <button class="route-url-submit" id="url-submit" disabled>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Image grid -->
+          <div class="moodboard" id="image-grid">
+            <!-- empty placeholder tiles + mood-add injected here -->
+          </div>
+
+          <div class="count-line" id="count-line"><strong>0 images</strong> · Add at least 4 to continue</div>
+        </div>
+      </div>
+
+      <!-- ===== VIEW: CREATOR STEP 2 (BRIEF) ===== -->
+      <div class="view" data-view="brief">
+        <div class="content-inner narrow">
+
+          <!-- Loading state -->
+          <div class="brief-loading" id="brief-loading">
+            <div class="source-strip">
+              <div class="source-strip-label">From these images</div>
+              <div class="source-strip-tiles" id="brief-loading-strip"></div>
+            </div>
+            <div class="brief-loading-caption" id="brief-loading-caption">Reading your images…</div>
+            <div class="brief-loading-skeleton">
+              <div class="skel-line w-95"></div>
+              <div class="skel-line w-90"></div>
+              <div class="skel-line w-95"></div>
+              <div class="skel-line w-75"></div>
+              <div class="skel-line w-60"></div>
+            </div>
+          </div>
+
+          <!-- Brief preview -->
+          <div id="brief-content" style="display: none;">
+            <div class="source-strip">
+              <div class="source-strip-label">Generated from these images</div>
+              <div class="source-strip-tiles" id="brief-source-strip"></div>
+            </div>
+
+            <div class="style-profile">
+              <div class="style-profile-head">
+                <div class="style-profile-head-label">✨ Style profile</div>
+                <div class="style-profile-sparkle" title="AI generated">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg>
+                </div>
+              </div>
+              <div class="style-profile-body">
+                <textarea class="style-title" id="style-title" rows="1"></textarea>
+
+                <div class="palette-row">
+                  <span class="palette-label">Palette</span>
+                  <div class="palette-swatches" id="palette-swatches"></div>
+                  <span class="palette-hex" id="palette-hex"></span>
+                </div>
+
+                <textarea class="style-description" id="style-description"></textarea>
+
+                <div class="style-divider"></div>
+
+                <div class="attr-grid" id="attr-grid">
+                  <!-- attribute rows injected here -->
+                </div>
+              </div>
+              <div class="style-profile-foot">
+                <div class="style-profile-foot-meta">
+                  <span id="brief-meta">Generated from 6 images</span>
+                  <span class="meta-dot"></span>
+                  <span>just now</span>
+                </div>
+                <button class="brief-regen" id="brief-regen">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                  Regenerate
+                </button>
+              </div>
+            </div>
+
+            <div class="style-hint">
+              When you reference this moodboard in the editor, the agent receives the <strong>style profile</strong> as context — appended after your prompt.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Creator footer (only on images and brief views) -->
+    <div class="creator-footer" id="creator-footer" style="display: none;">
+      <button class="footer-back" id="footer-back">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="footer-back-label">Back</span>
+      </button>
+      <button class="cta" id="footer-cta">Continue</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- LIBRARY MODAL -->
+<div class="modal-overlay" id="lib-modal">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <h2>From your library</h2>
+        <p>Pick images from your existing creations.</p>
+      </div>
+      <button class="icon-btn" id="lib-close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="lib-grid" id="lib-grid"></div>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-foot-info" id="lib-info">0 selected</span>
+      <div class="modal-foot-actions">
+        <button class="cta-ghost" id="lib-cancel">Cancel</button>
+        <button class="cta" id="lib-add" disabled>Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="confirm">
+    <h2 id="confirm-title">Delete moodboard?</h2>
+    <p id="confirm-body">This can't be undone.</p>
+    <div class="confirm-actions">
+      <button class="cta-ghost" id="confirm-cancel">Cancel</button>
+      <button class="cta-danger" id="confirm-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============= STATE =============
+  const PLACEHOLDER_GRADIENTS = [
+    'linear-gradient(135deg, #FF5A1F 0%, #FFB67A 100%)',
+    'linear-gradient(135deg, #1A1A1A 0%, #4A4A4A 100%)',
+    'linear-gradient(135deg, #F4E4D2 0%, #D4A57A 100%)',
+    'linear-gradient(135deg, #2D1810 0%, #6B3520 100%)',
+    'linear-gradient(135deg, #E8D5C4 0%, #B8896B 100%)',
+    'linear-gradient(135deg, #4A6D8C 0%, #7AABCC 100%)',
+    'linear-gradient(135deg, #8B2C2C 0%, #C45050 100%)',
+    'linear-gradient(135deg, #2B3A2B 0%, #5C7A5C 100%)',
+    'linear-gradient(135deg, #D4A574 0%, #F5DEB3 100%)',
+    'linear-gradient(135deg, #3B2E5A 0%, #6A4C9C 100%)',
+    'linear-gradient(135deg, #C97F4A 0%, #E8A872 100%)',
+    'linear-gradient(135deg, #1F3A4D 0%, #4A6B82 100%)',
+    'linear-gradient(135deg, #7A5C44 0%, #B08C6F 100%)',
+    'linear-gradient(135deg, #E5C9A8 0%, #B8956E 100%)',
+    'linear-gradient(135deg, #2C2C3E 0%, #5A5A7A 100%)',
+    'linear-gradient(135deg, #F0B07A 0%, #D88550 100%)',
+  ];
+
+  const BRIEF_VARIANTS = [
+    {
+      title: "Sun-bleached Editorial",
+      description: "Quiet, observed photography with soft natural light and an earthy, grounded mood. Subjects feel found, never posed.",
+      palette: ["#C97F4A", "#F4E4D2", "#7A5C44", "#2D1810", "#E8D5C4"],
+      attributes: {
+        mood: ["Warm", "Grounded", "Observed", "Filmic"],
+        composition: ["Negative space", "Rule of thirds", "Medium crops"],
+        lighting: ["Soft natural", "Golden hour", "Window light"],
+        subject: ["Real people in environments", "Hands at work", "Textures of place"],
+        avoid: ["High saturation", "Studio strobe", "White seamless"]
+      }
+    },
+    {
+      title: "Slate & Amber Cinematic",
+      description: "Moody, contrast-driven compositions with deep shadows and single accents of warmth. Tension over comfort.",
+      palette: ["#1F3A4D", "#2C2C3E", "#C97F4A", "#4A6B82", "#0A0A0A"],
+      attributes: {
+        mood: ["Cinematic", "Moody", "Charged", "Quiet drama"],
+        composition: ["Tight crops", "Asymmetric", "Layered foreground"],
+        lighting: ["High contrast", "Hard side-light", "Deep shadows"],
+        subject: ["Architecture", "Surfaces", "Hands at work"],
+        avoid: ["Bright even lighting", "Centered symmetry", "Pastel palettes"]
+      }
+    },
+    {
+      title: "Bone & Ash",
+      description: "Gallery-quiet imagery built around generous whitespace and a single subject. Restrained, architectural, considered.",
+      palette: ["#F5F2EC", "#E5E0D5", "#A8A29C", "#3A3835", "#1A1A1A"],
+      attributes: {
+        mood: ["Minimal", "Calm", "Premium", "Considered"],
+        composition: ["Generous whitespace", "Single subject", "Off-center placement"],
+        lighting: ["Even ambient", "Soft overcast", "Diffused"],
+        subject: ["Objects in isolation", "Architectural details", "Quiet still-lifes"],
+        avoid: ["Clutter", "Busy backgrounds", "Warm filters"]
+      }
+    },
+    {
+      title: "Coral Modern",
+      description: "Energetic, color-saturated visuals that pop without tipping into cartoon. Dynamic framing, bright but never flat.",
+      palette: ["#FF5A1F", "#F5DEB3", "#4A6D8C", "#FFD96B", "#E8A872"],
+      attributes: {
+        mood: ["Playful", "Confident", "Modern", "Optimistic"],
+        composition: ["Off-center subjects", "Layered foregrounds", "Unexpected crops"],
+        lighting: ["Bright", "Even", "Sun-filled"],
+        subject: ["Movement", "People in motion", "Bold props"],
+        avoid: ["Muted palettes", "Formal symmetry", "Corporate sterility"]
+      }
+    }
+  ];
+
+  const LOADING_CAPTIONS = [
+    "Reading your images…",
+    "Looking at color, mood, composition…",
+    "Writing your brief…"
+  ];
+
+  // Samples shown on empty home — visual representation of moodboards
+  const SAMPLES = [
+    {
+      title: "Sun-bleached Editorial",
+      palette: ["#C97F4A", "#F4E4D2", "#7A5C44", "#2D1810", "#E8D5C4"],
+      cellGradients: [
+        'linear-gradient(135deg, #C97F4A 0%, #E8A872 100%)',
+        'linear-gradient(135deg, #F4E4D2 0%, #D4A57A 100%)',
+        'linear-gradient(135deg, #2D1810 0%, #6B3520 100%)',
+        'linear-gradient(135deg, #E8D5C4 0%, #B8896B 100%)',
+      ],
+      variantIndex: 0
+    },
+    {
+      title: "Slate & Amber",
+      palette: ["#1F3A4D", "#2C2C3E", "#C97F4A", "#4A6B82", "#0A0A0A"],
+      cellGradients: [
+        'linear-gradient(135deg, #1F3A4D 0%, #4A6B82 100%)',
+        'linear-gradient(135deg, #2C2C3E 0%, #5A5A7A 100%)',
+        'linear-gradient(135deg, #1A1A1A 0%, #4A4A4A 100%)',
+        'linear-gradient(135deg, #C97F4A 0%, #E8A872 100%)',
+      ],
+      variantIndex: 1
+    },
+    {
+      title: "Bone & Ash",
+      palette: ["#F5F2EC", "#E5E0D5", "#A8A29C", "#3A3835", "#1A1A1A"],
+      cellGradients: [
+        'linear-gradient(135deg, #F5F2EC 0%, #E5E0D5 100%)',
+        'linear-gradient(135deg, #A8A29C 0%, #C8C2BC 100%)',
+        'linear-gradient(135deg, #3A3835 0%, #6A6863 100%)',
+        'linear-gradient(135deg, #1A1A1A 0%, #4A4A4A 100%)',
+      ],
+      variantIndex: 2
+    },
+  ];
+
+  let state = {
+    moodboards: [],
+    currentMoodboard: null,
+    briefVariantIndex: 0,
+    libSelection: new Set(),
+  };
+
+  // ============= UTILS =============
+  function uid(prefix = 'mb') { return prefix + '_' + Math.random().toString(36).slice(2, 10); }
+  function nowISO() { return new Date().toISOString(); }
+  function randomGradient(i) { return PLACEHOLDER_GRADIENTS[i % PLACEHOLDER_GRADIENTS.length]; }
+  function formatRelative(iso) {
+    const diff = (Date.now() - new Date(iso).getTime()) / 1000;
+    if (diff < 60) return 'just now';
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  // ============= ROUTING =============
+  function parseHash() {
+    const h = location.hash.replace(/^#/, '') || '/home';
+    if (h === '/home' || h === '/') return { view: 'home' };
+    const m = h.match(/^\/m\/([^\/]+)\/(images|brief)$/);
+    if (m) return { view: m[2], id: m[1] };
+    return { view: 'home' };
+  }
+  function navigate(hash) { location.hash = hash; }
+
+  function render() {
+    const route = parseHash();
+    document.querySelectorAll('.view').forEach(v => {
+      v.classList.toggle('active', v.dataset.view === route.view);
+    });
+
+    if (route.view === 'home') {
+      renderDashboard();
+      document.getElementById('save-status').style.display = 'none';
+      document.getElementById('topbar-cta').style.display = state.moodboards.length > 0 ? 'inline-flex' : 'none';
+      document.getElementById('topbar-cta').textContent = '+ Create new moodboard';
+      document.getElementById('topbar-cta').onclick = () => createNew();
+      document.getElementById('breadcrumb').innerHTML = `<span>Imagine</span><span class="sep">/</span><span class="current">Moodboards</span>`;
+      document.getElementById('creator-footer').style.display = 'none';
+      document.getElementById('back-btn').onclick = () => {};
+    } else {
+      // ensure we have a working moodboard
+      if (route.id === 'new') {
+        if (!state.currentMoodboard || state.currentMoodboard.id !== 'new') {
+          state.currentMoodboard = createBlankMoodboard();
+        }
+      } else if (state.currentMoodboard && state.currentMoodboard.id === route.id) {
+        // We're already editing this moodboard (e.g. just transitioned from /new to a real id) — keep state.
+      } else {
+        const found = state.moodboards.find(m => m.id === route.id);
+        if (found) state.currentMoodboard = JSON.parse(JSON.stringify(found));
+        else { navigate('#/home'); return; }
+      }
+
+      document.getElementById('save-status').style.display = 'inline-flex';
+      document.getElementById('topbar-cta').style.display = 'none';
+      document.getElementById('creator-footer').style.display = 'flex';
+
+      const m = state.currentMoodboard;
+      const breadcrumb = document.getElementById('breadcrumb');
+      breadcrumb.innerHTML = `
+        <span style="cursor: pointer;" id="bc-home">Moodboards</span>
+        <span class="sep">/</span>
+        <input class="mb-name" id="mb-name-input" value="${escapeAttr(m.name)}" />
+        ${route.view === 'brief' ? '<span class="sep">/</span><span class="current">Brief</span>' : ''}
+      `;
+      document.getElementById('bc-home').onclick = () => navigate('#/home');
+      document.getElementById('mb-name-input').oninput = e => {
+        state.currentMoodboard.name = e.target.value || 'Untitled moodboard';
+        showSaving();
+      };
+
+      document.getElementById('back-btn').onclick = () => navigate('#/home');
+
+      if (route.view === 'images') {
+        renderImagesView();
+      } else if (route.view === 'brief') {
+        enterBriefView();
+      }
+    }
+  }
+  window.addEventListener('hashchange', render);
+
+  function escapeAttr(s) { return String(s || '').replace(/"/g, '&quot;'); }
+
+  // ============= DASHBOARD =============
+  function renderDashboard() {
+    const grid = document.getElementById('mb-grid');
+    const empty = document.getElementById('empty-state');
+    const populated = document.getElementById('populated-state');
+
+    if (state.moodboards.length === 0) {
+      empty.style.display = 'block';
+      populated.style.display = 'none';
+      document.getElementById('empty-cta').onclick = () => createNew();
+
+      // Floating gradient tiles in hero
+      const tiles = document.getElementById('empty-tiles');
+      tiles.innerHTML = '';
+      const heroGradients = [
+        'linear-gradient(135deg, #C97F4A 0%, #E8A872 100%)',
+        'linear-gradient(135deg, #1F3A4D 0%, #4A6B82 100%)',
+        'linear-gradient(135deg, #F4E4D2 0%, #D4A57A 100%)',
+        'linear-gradient(135deg, #2D1810 0%, #6B3520 100%)',
+      ];
+      heroGradients.forEach(g => {
+        const t = document.createElement('div');
+        t.className = 'tile';
+        t.style.background = g;
+        tiles.appendChild(t);
+      });
+
+      // Sample moodboard cards
+      const samplesGrid = document.getElementById('samples-grid');
+      samplesGrid.innerHTML = '';
+      SAMPLES.forEach((s, sampleIdx) => {
+        const card = document.createElement('div');
+        card.className = 'sample-card';
+        const cells = s.cellGradients.map(g => `<div class="cell" style="background: ${g};"></div>`).join('');
+        const dots = s.palette.slice(0, 5).map(c => `<span class="sample-pal-dot" style="background: ${c};"></span>`).join('');
+        card.innerHTML = `
+          <div class="sample-preview">${cells}</div>
+          <div class="sample-body">
+            <div class="sample-title">${escapeHtml(s.title)}</div>
+            <div class="sample-meta">
+              <span class="sample-pal">${dots}</span>
+              <span>·</span>
+              <span>Try this style</span>
+            </div>
+          </div>
+        `;
+        card.onclick = () => createFromSample(sampleIdx);
+        samplesGrid.appendChild(card);
+      });
+    } else {
+      empty.style.display = 'none';
+      populated.style.display = 'block';
+      grid.innerHTML = '';
+
+      // create tile (first)
+      const createTile = document.createElement('div');
+      createTile.className = 'mb-create-tile';
+      createTile.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <div class="mb-create-tile-label">New moodboard</div>
+      `;
+      createTile.onclick = () => createNew();
+      grid.appendChild(createTile);
+
+      state.moodboards.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'mb-card';
+        const previewCells = Array.from({length: 4}, (_, i) => {
+          const img = m.images[i];
+          if (img) {
+            return `<div class="cell" style="background: ${img.bg};"></div>`;
+          }
+          return `<div class="cell empty"></div>`;
+        }).join('');
+
+        // Use brief title if available, otherwise fall back to moodboard name
+        const displayName = m.brief && m.brief.title ? m.brief.title : m.name;
+        const palette = m.brief && m.brief.palette ? m.brief.palette.slice(0, 5) : [];
+        const paletteRow = palette.length
+          ? `<span class="sample-pal">${palette.map(c => `<span class="sample-pal-dot" style="background: ${c};"></span>`).join('')}</span><span>·</span>`
+          : '';
+
+        card.innerHTML = `
+          <div class="mb-card-preview">${previewCells}</div>
+          <div class="mb-card-body">
+            <div class="mb-card-name-row">
+              <div class="mb-card-name">${escapeHtml(displayName)}</div>
+              <button class="mb-card-menu-btn" data-menu-btn>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+              </button>
+            </div>
+            <div class="mb-card-meta">
+              ${paletteRow}
+              <span>${m.images.length} image${m.images.length === 1 ? '' : 's'}</span>
+              <span>·</span>
+              <span>${formatRelative(m.updatedAt)}</span>
+            </div>
+          </div>
+          <div class="mb-card-menu" data-menu>
+            <button data-action="rename">Rename</button>
+            <button data-action="duplicate">Duplicate</button>
+            <button class="danger" data-action="delete">Delete</button>
+          </div>
+        `;
+        card.addEventListener('click', e => {
+          if (e.target.closest('[data-menu-btn]')) {
+            const menu = card.querySelector('[data-menu]');
+            closeAllMenus(menu);
+            menu.classList.toggle('open');
+            e.stopPropagation();
+            return;
+          }
+          if (e.target.closest('[data-menu]')) {
+            const action = e.target.dataset.action;
+            if (action === 'delete') {
+              confirmAction({
+                title: 'Delete moodboard?',
+                body: `"${m.name}" will be permanently deleted. This can't be undone.`,
+                okLabel: 'Delete',
+                onOk: () => {
+                  state.moodboards = state.moodboards.filter(x => x.id !== m.id);
+                  renderDashboard();
+                }
+              });
+            } else if (action === 'rename') {
+              const newName = prompt('New name?', m.name);
+              if (newName && newName.trim()) {
+                m.name = newName.trim();
+                m.updatedAt = nowISO();
+                renderDashboard();
+              }
+            } else if (action === 'duplicate') {
+              const copy = JSON.parse(JSON.stringify(m));
+              copy.id = uid();
+              copy.name = m.name + ' (copy)';
+              copy.createdAt = nowISO();
+              copy.updatedAt = nowISO();
+              state.moodboards.unshift(copy);
+              renderDashboard();
+            }
+            e.stopPropagation();
+            return;
+          }
+          // body click → open
+          navigate(`#/m/${m.id}/images`);
+        });
+        grid.appendChild(card);
+      });
+    }
+  }
+
+  function closeAllMenus(except) {
+    document.querySelectorAll('[data-menu].open').forEach(m => {
+      if (m !== except) m.classList.remove('open');
+    });
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest('[data-menu]') && !e.target.closest('[data-menu-btn]')) {
+      closeAllMenus();
+    }
+  });
+
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function createNew() {
+    state.currentMoodboard = createBlankMoodboard();
+    navigate('#/m/new/images');
+  }
+
+  function createFromSample(sampleIdx) {
+    const sample = SAMPLES[sampleIdx];
+    state.currentMoodboard = createBlankMoodboard();
+    state.currentMoodboard.name = sample.title;
+    // Pre-fill with 6 images drawn from sample + matching gradient pool
+    const fillGrads = sample.cellGradients.concat([
+      'linear-gradient(135deg, ' + sample.palette[0] + ', ' + sample.palette[1] + ')',
+      'linear-gradient(135deg, ' + sample.palette[2] + ', ' + sample.palette[0] + ')',
+    ]);
+    fillGrads.forEach((g, i) => {
+      state.currentMoodboard.images.push({
+        id: 'img_' + Math.random().toString(36).slice(2, 8),
+        addedAt: nowISO(),
+        bg: g,
+        src: null,
+        source: 'library',
+        originUrl: null,
+      });
+    });
+    // Force the corresponding brief variant to be next
+    state.briefVariantIndex = sample.variantIndex;
+    state.currentMoodboard.updatedAt = nowISO();
+    navigate('#/m/new/images');
+  }
+
+  function createBlankMoodboard() {
+    return {
+      id: 'new',
+      name: 'Untitled moodboard',
+      images: [],
+      brief: '',
+      themes: [],
+      briefStatus: 'empty',
+      briefGeneratedAt: null,
+      briefEdited: false,
+      createdAt: nowISO(),
+      updatedAt: nowISO(),
+    };
+  }
+
+  // ============= AUTOSAVE INDICATOR =============
+  const saveDot = document.getElementById('save-dot');
+  const saveText = document.getElementById('save-text');
+  let saveTimer;
+  function showSaving() {
+    saveDot.classList.add('saving');
+    saveText.textContent = 'Saving…';
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveDot.classList.remove('saving');
+      saveText.textContent = 'Saved';
+    }, 600);
+  }
+
+  // ============= IMAGES VIEW =============
+  function renderImagesView() {
+    renderImageGrid();
+    renderCountLine();
+    updateContinueButton();
+
+    document.getElementById('footer-back').onclick = () => navigate('#/home');
+    document.getElementById('footer-back-label').textContent = 'Back to moodboards';
+    document.getElementById('footer-cta').textContent = 'Continue';
+    document.getElementById('footer-cta').onclick = () => {
+      if (state.currentMoodboard.images.length < 4) return;
+      const m = state.currentMoodboard;
+      if (m.id === 'new') m.id = uid();
+      // route to brief
+      navigate(`#/m/${m.id}/brief`);
+    };
+
+    // Wire up route cards (every time, since we re-render)
+    document.getElementById('route-upload').onclick = (e) => {
+      if (e.target.closest('.route-url-input-row')) return;
+      document.getElementById('file-input').click();
+    };
+    document.getElementById('file-input').onchange = e => handleFiles(e.target.files);
+
+    document.getElementById('route-library').onclick = () => openLibrary();
+
+    const urlInput = document.getElementById('url-input');
+    const urlSubmit = document.getElementById('url-submit');
+    urlInput.oninput = () => { urlSubmit.disabled = !urlInput.value.trim(); };
+    urlSubmit.onclick = () => handleURLExtract(urlInput.value.trim());
+    urlInput.onkeydown = e => {
+      if (e.key === 'Enter' && !urlSubmit.disabled) handleURLExtract(urlInput.value.trim());
+    };
+  }
+
+  function renderImageGrid() {
+    const grid = document.getElementById('image-grid');
+    grid.innerHTML = '';
+    const m = state.currentMoodboard;
+
+    m.images.forEach((img, i) => {
+      const tile = document.createElement('div');
+      tile.className = 'mood-tile has-image';
+      tile.style.background = img.bg || (`url(${img.src}) center/cover`);
+      if (img.bg) tile.style.backgroundImage = img.bg;
+      tile.innerHTML = `<button class="remove" data-remove="${i}" title="Remove">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>`;
+      tile.querySelector('.remove').onclick = e => {
+        e.stopPropagation();
+        m.images.splice(i, 1);
+        m.updatedAt = nowISO();
+        renderImageGrid();
+        renderCountLine();
+        updateContinueButton();
+        showSaving();
+      };
+      grid.appendChild(tile);
+    });
+
+    // Empty placeholder tiles to keep grid filled visually (min 8)
+    const minTiles = 8;
+    const filled = m.images.length;
+    const placeholders = Math.max(0, minTiles - filled - 1); // -1 for mood-add
+    for (let i = 0; i < placeholders; i++) {
+      const tile = document.createElement('div');
+      tile.className = 'mood-tile';
+      grid.appendChild(tile);
+    }
+
+    // mood-add at end
+    const addTile = document.createElement('div');
+    addTile.className = 'mood-add';
+    addTile.id = 'mood-add';
+    addTile.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+      <span class="mood-add-label">Add</span>
+      <div class="add-popover" id="add-popover">
+        <button data-add="upload">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload
+        </button>
+        <button data-add="library">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          From library
+        </button>
+        <button data-add="url">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          From URL
+        </button>
+      </div>
+    `;
+    addTile.onclick = e => {
+      e.stopPropagation();
+      const pop = addTile.querySelector('.add-popover');
+      pop.classList.toggle('open');
+      // Close on outside click
+      setTimeout(() => {
+        const closer = (ev) => {
+          if (!ev.target.closest('.add-popover') && !ev.target.closest('.mood-add')) {
+            pop.classList.remove('open');
+            document.removeEventListener('click', closer);
+          }
+        };
+        document.addEventListener('click', closer);
+      }, 0);
+    };
+    addTile.querySelectorAll('[data-add]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const action = btn.dataset.add;
+        addTile.querySelector('.add-popover').classList.remove('open');
+        if (action === 'upload') document.getElementById('file-input').click();
+        else if (action === 'library') openLibrary();
+        else if (action === 'url') {
+          document.getElementById('url-input').focus();
+          document.getElementById('url-input').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      };
+    });
+    grid.appendChild(addTile);
+  }
+
+  function renderCountLine() {
+    const m = state.currentMoodboard;
+    const line = document.getElementById('count-line');
+    const n = m.images.length;
+    if (n === 0) {
+      line.innerHTML = `<strong>0 images</strong> · Add at least 4 to continue`;
+      line.classList.remove('ready');
+    } else if (n < 4) {
+      line.innerHTML = `<strong>${n} image${n === 1 ? '' : 's'}</strong> · Add ${4 - n} more to continue`;
+      line.classList.remove('ready');
+    } else {
+      line.innerHTML = `<strong>${n} images</strong> · Ready to continue`;
+      line.classList.add('ready');
+    }
+  }
+
+  function updateContinueButton() {
+    const cta = document.getElementById('footer-cta');
+    cta.disabled = state.currentMoodboard.images.length < 4;
+  }
+
+  // ============= ADD IMAGES =============
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const src = URL.createObjectURL(file);
+      pushImage({ src, source: 'upload' });
+    });
+    renderImageGrid();
+    renderCountLine();
+    updateContinueButton();
+    showSaving();
+  }
+
+  function pushImage(img) {
+    const m = state.currentMoodboard;
+    const idx = m.images.length;
+    m.images.push({
+      id: 'img_' + Math.random().toString(36).slice(2, 8),
+      addedAt: nowISO(),
+      bg: img.bg || (img.src ? `url("${img.src}") center/cover no-repeat` : randomGradient(idx)),
+      src: img.src || null,
+      source: img.source,
+      originUrl: img.originUrl || null,
+    });
+    m.updatedAt = nowISO();
+  }
+
+  function handleURLExtract(url) {
+    if (!url) return;
+    const urlInput = document.getElementById('url-input');
+    const urlSubmit = document.getElementById('url-submit');
+    urlInput.disabled = true;
+    urlSubmit.disabled = true;
+    const route = document.getElementById('route-url');
+    route.classList.add('busy');
+
+    // Insert shimmer placeholders into the grid
+    const grid = document.getElementById('image-grid');
+    const shimmers = [];
+    for (let i = 0; i < 5; i++) {
+      const t = document.createElement('div');
+      t.className = 'mood-tile shimmer';
+      // Insert before mood-add
+      const moodAdd = grid.querySelector('.mood-add');
+      grid.insertBefore(t, moodAdd);
+      shimmers.push(t);
+    }
+
+    setTimeout(() => {
+      shimmers.forEach(s => s.remove());
+      const count = 4 + Math.floor(Math.random() * 3); // 4-6
+      for (let i = 0; i < count; i++) {
+        pushImage({
+          source: 'url',
+          originUrl: url,
+          bg: randomGradient(state.currentMoodboard.images.length + i)
+        });
+      }
+      urlInput.value = '';
+      urlInput.disabled = false;
+      urlSubmit.disabled = true;
+      route.classList.remove('busy');
+      renderImageGrid();
+      renderCountLine();
+      updateContinueButton();
+      showSaving();
+    }, 1800);
+  }
+
+  // ============= LIBRARY MODAL =============
+  function openLibrary() {
+    const modal = document.getElementById('lib-modal');
+    const grid = document.getElementById('lib-grid');
+    state.libSelection = new Set();
+    grid.innerHTML = '';
+
+    for (let i = 0; i < 16; i++) {
+      const thumb = document.createElement('div');
+      thumb.className = 'lib-thumb';
+      thumb.style.background = randomGradient(i + 3);
+      thumb.dataset.idx = i;
+      thumb.innerHTML = `<div class="lib-check">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>`;
+      thumb.onclick = () => {
+        const idx = thumb.dataset.idx;
+        if (state.libSelection.has(idx)) {
+          state.libSelection.delete(idx);
+          thumb.classList.remove('selected');
+        } else {
+          state.libSelection.add(idx);
+          thumb.classList.add('selected');
+        }
+        updateLibInfo();
+      };
+      grid.appendChild(thumb);
+    }
+
+    modal.classList.add('open');
+    updateLibInfo();
+  }
+
+  function updateLibInfo() {
+    const n = state.libSelection.size;
+    document.getElementById('lib-info').textContent = `${n} selected`;
+    const addBtn = document.getElementById('lib-add');
+    addBtn.disabled = n === 0;
+    addBtn.textContent = n === 0 ? 'Add' : `Add ${n}`;
+  }
+
+  document.getElementById('lib-close').onclick = closeLibrary;
+  document.getElementById('lib-cancel').onclick = closeLibrary;
+  document.getElementById('lib-modal').onclick = e => {
+    if (e.target.id === 'lib-modal') closeLibrary();
+  };
+  function closeLibrary() {
+    document.getElementById('lib-modal').classList.remove('open');
+  }
+  document.getElementById('lib-add').onclick = () => {
+    state.libSelection.forEach(idx => {
+      pushImage({ source: 'library', bg: randomGradient(parseInt(idx) + 3) });
+    });
+    closeLibrary();
+    renderImageGrid();
+    renderCountLine();
+    updateContinueButton();
+    showSaving();
+  };
+
+  // ============= BRIEF VIEW =============
+  function enterBriefView() {
+    const loading = document.getElementById('brief-loading');
+    const content = document.getElementById('brief-content');
+    const m = state.currentMoodboard;
+
+    // Render source strip in loading state
+    renderSourceStrip('brief-loading-strip');
+
+    // Footer setup
+    document.getElementById('footer-back').onclick = () => navigate(`#/m/${m.id}/images`);
+    document.getElementById('footer-back-label').textContent = 'Back to images';
+    document.getElementById('footer-cta').textContent = 'Save moodboard';
+    document.getElementById('footer-cta').disabled = true; // disable during loading
+    document.getElementById('footer-cta').onclick = () => saveMoodboard();
+
+    // Always start with loading state on entry
+    loading.style.display = 'block';
+    content.style.display = 'none';
+
+    runBriefLoading();
+  }
+
+  function runBriefLoading() {
+    const caption = document.getElementById('brief-loading-caption');
+    let captionIdx = 0;
+    caption.textContent = LOADING_CAPTIONS[0];
+    const interval = setInterval(() => {
+      captionIdx = (captionIdx + 1) % LOADING_CAPTIONS.length;
+      caption.style.opacity = '0';
+      setTimeout(() => {
+        caption.textContent = LOADING_CAPTIONS[captionIdx];
+        caption.style.opacity = '1';
+      }, 200);
+    }, 900);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      revealBrief();
+    }, 2800);
+  }
+
+  function revealBrief() {
+    const m = state.currentMoodboard;
+
+    // Pick a variant (cycle through bank). Deep-copy so edits don't pollute the bank.
+    const variant = JSON.parse(JSON.stringify(BRIEF_VARIANTS[state.briefVariantIndex % BRIEF_VARIANTS.length]));
+    state.briefVariantIndex++;
+
+    m.brief = {
+      title: variant.title,
+      description: variant.description,
+      palette: variant.palette.slice(),
+      attributes: variant.attributes
+    };
+    m.briefStatus = 'ready';
+    m.briefGeneratedAt = nowISO();
+    m.briefEdited = false;
+    m.briefSourceImageIds = m.images.map(i => i.id);
+    m.updatedAt = nowISO();
+
+    // Auto-name if user hasn't set one
+    if (m.name === 'Untitled moodboard' || !m.name.trim()) {
+      m.name = variant.title;
+      const nameInput = document.getElementById('mb-name-input');
+      if (nameInput) nameInput.value = variant.title;
+    }
+
+    document.getElementById('brief-loading').style.display = 'none';
+    document.getElementById('brief-content').style.display = 'block';
+
+    renderSourceStrip('brief-source-strip');
+    renderStyleProfile();
+
+    document.getElementById('brief-regen').onclick = () => {
+      document.getElementById('brief-content').style.display = 'none';
+      document.getElementById('brief-loading').style.display = 'block';
+      runBriefLoading();
+    };
+
+    document.getElementById('footer-cta').disabled = false;
+    showSaving();
+  }
+
+  function renderStyleProfile() {
+    const m = state.currentMoodboard;
+    const b = m.brief;
+    if (!b || typeof b !== 'object') return;
+
+    // Title
+    const titleEl = document.getElementById('style-title');
+    titleEl.value = b.title;
+    autoGrowTextarea(titleEl);
+    titleEl.oninput = () => {
+      b.title = titleEl.value;
+      m.briefEdited = true;
+      m.updatedAt = nowISO();
+      autoGrowTextarea(titleEl);
+      // Keep moodboard name in sync if it matches the previous title
+      const nameInput = document.getElementById('mb-name-input');
+      if (nameInput && nameInput.value === m.name) {
+        m.name = titleEl.value || 'Untitled moodboard';
+        nameInput.value = m.name;
+      }
+      showSaving();
+    };
+
+    // Description
+    const descEl = document.getElementById('style-description');
+    descEl.value = b.description;
+    descEl.oninput = () => {
+      b.description = descEl.value;
+      m.briefEdited = true;
+      m.updatedAt = nowISO();
+      showSaving();
+    };
+
+    // Palette swatches
+    const swatchesEl = document.getElementById('palette-swatches');
+    const hexEl = document.getElementById('palette-hex');
+    swatchesEl.innerHTML = '';
+    b.palette.forEach(hex => {
+      const sw = document.createElement('span');
+      sw.className = 'palette-swatch';
+      sw.style.background = hex;
+      sw.title = hex;
+      sw.onmouseenter = () => { hexEl.textContent = hex.toUpperCase(); };
+      sw.onmouseleave = () => { hexEl.textContent = ''; };
+      swatchesEl.appendChild(sw);
+    });
+
+    // Attribute rows
+    const attrGrid = document.getElementById('attr-grid');
+    attrGrid.innerHTML = '';
+    const order = ['mood', 'composition', 'lighting', 'subject', 'avoid'];
+    order.forEach(key => {
+      const values = b.attributes[key] || [];
+      const labelEl = document.createElement('div');
+      labelEl.className = 'attr-label';
+      labelEl.textContent = key;
+      attrGrid.appendChild(labelEl);
+
+      const valuesEl = document.createElement('div');
+      valuesEl.className = 'attr-values';
+      values.forEach((v, idx) => {
+        const tag = document.createElement('span');
+        tag.className = 'attr-tag' + (key === 'avoid' ? ' avoid' : '');
+        tag.innerHTML = `${escapeHtml(v)}<span class="tag-x" title="Remove">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </span>`;
+        tag.querySelector('.tag-x').onclick = () => {
+          b.attributes[key].splice(idx, 1);
+          m.briefEdited = true;
+          m.updatedAt = nowISO();
+          renderStyleProfile();
+          showSaving();
+        };
+        valuesEl.appendChild(tag);
+      });
+
+      // Add-new input
+      const addInput = document.createElement('input');
+      addInput.className = 'attr-add';
+      addInput.placeholder = '+ add';
+      addInput.onkeydown = e => {
+        if (e.key === 'Enter' && addInput.value.trim()) {
+          e.preventDefault();
+          b.attributes[key].push(addInput.value.trim());
+          m.briefEdited = true;
+          m.updatedAt = nowISO();
+          renderStyleProfile();
+          showSaving();
+        }
+      };
+      valuesEl.appendChild(addInput);
+
+      attrGrid.appendChild(valuesEl);
+    });
+
+    document.getElementById('brief-meta').textContent = `Generated from ${m.images.length} images`;
+  }
+
+  function autoGrowTextarea(el) {
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+
+  function renderSourceStrip(elId) {
+    const el = document.getElementById(elId);
+    el.innerHTML = '';
+    state.currentMoodboard.images.forEach(img => {
+      const t = document.createElement('div');
+      t.className = 'source-strip-tile';
+      t.style.background = img.bg || (img.src ? `url("${img.src}") center/cover no-repeat` : '');
+      el.appendChild(t);
+    });
+  }
+
+  // ============= SAVE / DELETE =============
+  function saveMoodboard() {
+    const m = state.currentMoodboard;
+    if (!m) return;
+    // If new, push; else update in array
+    const existing = state.moodboards.findIndex(x => x.id === m.id);
+    if (existing >= 0) {
+      state.moodboards[existing] = JSON.parse(JSON.stringify(m));
+    } else {
+      state.moodboards.unshift(JSON.parse(JSON.stringify(m)));
+    }
+    state.currentMoodboard = null;
+    navigate('#/home');
+  }
+
+  // ============= CONFIRM DIALOG =============
+  function confirmAction({ title, body, okLabel = 'Confirm', onOk }) {
+    const modal = document.getElementById('confirm-modal');
+    document.getElementById('confirm-title').textContent = title;
+    document.getElementById('confirm-body').textContent = body;
+    document.getElementById('confirm-ok').textContent = okLabel;
+    modal.classList.add('open');
+
+    const cleanup = () => modal.classList.remove('open');
+    document.getElementById('confirm-cancel').onclick = cleanup;
+    document.getElementById('confirm-ok').onclick = () => {
+      cleanup();
+      onOk();
+    };
+    modal.onclick = e => {
+      if (e.target.id === 'confirm-modal') cleanup();
+    };
+  }
+
+  // ============= INIT =============
+  // Seed with one sample moodboard so the populated state is visible on first share
+  // (Comment this out to show empty state by default)
+  // Actually — keep empty state by default per the plan. Users can create.
+
+  render();
+</script>
+</body>
+</html>
